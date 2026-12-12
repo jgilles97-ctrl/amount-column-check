@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-cJKKia9oEp6UBC/siCLax6XEqVcqlbFBaTObi75DX/s=' 'sha256-PjofC6m/LIeUuRblH7a4ddINn8quTzU5X0TQWpZ7U20='; style-src 'sha256-ozBC/otnAa8LRslrP97JkauZ+8/X7QlTFUhaiZENruw='; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="x-dns-prefetch-control" content="off">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amount Column Check · Cenluma</title>
+<style>
+:root {
+  color-scheme: light;
+  --ink:#182f2b; --muted:#526964; --green:#145746; --line:#d3ddd4;
+  --leaf:#ddf2df; --paper:#f6f6ed; --warm:#fff2dc; --rust:#8d3d18;
+  --mono:ui-monospace, SFMono-Regular, Consolas, monospace;
+  font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  color:var(--ink); background:var(--paper);
+}
+* {box-sizing:border-box}
+body,h1,h2,p,ol {margin:0}
+body {padding:0 5% 36px}
+main,header,footer {max-width:1130px; margin-inline:auto}
+[hidden] {display:none!important}
+.row,header,footer {display:flex; align-items:center; justify-content:space-between; gap:12px}
+header {padding:20px 0; border-bottom:1px solid #ccd6cb}
+.byline {display:flex; align-items:center; gap:9px; font-size:19px; font-weight:720; letter-spacing:-.55px}
+header svg {display:block}
+.local {display:flex; align-items:center; gap:7px; color:var(--green); font-size:13px; font-weight:600}
+.local::before {content:""; width:7px; height:7px; border-radius:100%; background:#318150}
+.hero {padding:32px 0 27px}
+h1 {font:400 clamp(2.3rem,5vw,3.85rem)/1.07 Georgia,serif; letter-spacing:-.044em}
+.hero p {color:var(--muted); margin-top:11px; max-width:64ch; font-size:1.1rem}
+.grid {display:grid; grid-template-columns:minmax(0, .83fr) minmax(0, 1.17fr); gap:18px; align-items:stretch}
+.panel {background:#fff; border:1px solid var(--line); border-radius:17px; padding:22px 23px; min-width:0}
+h2 {font-size:1.13rem; line-height:1.35; letter-spacing:-.025em; font-weight:690}
+.hint,small {font-size:.855rem; line-height:1.48; color:var(--muted)}
+.hint {margin:9px 0 13px}
+button,select,textarea {font:inherit; color:inherit}
+button,select,summary,select option {cursor:pointer}
+button,select {border-radius:8px; min-height:39px; background:white; padding:8px 13px; line-height:1.2; font-weight:600; font-size:.88rem; border:1px solid #b3c6bc}
+button:hover,select:hover {background:#edf4ec}
+:focus-visible {outline:3px solid #2073bd; outline-offset:3px}
+select {padding-right:6px; min-width:109px}
+.source {display:flex; flex-direction:column}
+textarea {display:block; width:100%; resize:vertical; min-height:105px; font: .96rem/1.75 var(--mono); border:1px solid #bdcdc1; border-radius:10px; background:#fafbf7; padding:11px 14px; caret-color:var(--green)}
+textarea::placeholder {color:#667a70}
+#input {flex:1 0 auto; min-height:204px; height:215px; max-height:450px}
+.tools {margin-top:13px; flex-wrap:wrap}
+.tools small {margin-right:auto}
+.actions {display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+.soft {border-color:transparent; color:var(--green); background:var(--leaf)}
+.plain {background:transparent; color:var(--green); border-color:transparent; padding-inline:7px; text-decoration:underline; text-underline-offset:3px}
+.status {font-size:.86rem; margin:0 0 11px; min-height:1.5em; color:var(--muted)}
+.status[data-kind=warn] {color:var(--rust)}
+.status[data-kind=ok] {color:var(--green)}
+.tag {border-radius:20px; padding:4px 11px; color:var(--green); background:var(--leaf); font-size:.81rem; white-space:nowrap; font-weight:680}
+.tag[data-kind=warn] {background:var(--warm); color:var(--rust)}
+.tag[data-kind=empty] {background:#eff3ec; color:var(--muted)}
+.resultHead {min-height:39px; flex-wrap:wrap}
+.checks {border:1px solid #dce6dc; overflow:auto; max-height:378px; border-radius:10px; scrollbar-gutter:stable}
+table {width:100%; border-collapse:separate; border-spacing:0; font-size:.85rem; font-variant-numeric:tabular-nums; text-align:left; table-layout:fixed}
+th {font-size:.745rem; color:var(--muted); font-weight:600; background:#f7f8f2; position:sticky; top:0}
+th,td {line-height:1.42; padding:9px 11px; vertical-align:middle; border-bottom:1px solid #e4e9df; overflow-wrap:anywhere}
+tr:last-child td {border-bottom:none}
+th:first-child {width:16%} th:nth-child(2) {width:32%}
+td:first-child {color:var(--muted)}
+td:nth-child(2),td.money {font:.87rem/1.4 var(--mono); white-space:pre-wrap}
+td.money {color:var(--green); font-weight:600}
+tr.hold td {background:#fff7ea; color:var(--rust)}
+.jump {font-size:.83rem; min-height:31px; min-width:31px; padding:4px; color:var(--rust); text-decoration:underline; text-underline-offset:2px; border:1px solid #e1bf92; background:#fffaf2}
+.jump:hover {background:#ffe1b9}
+.examples {margin:3px 0 0; padding:0; list-style:none; font-size:.91rem}
+.examples li {display:grid; grid-template-columns:minmax(0,0.75fr) 1.4fr; padding:12px 0; border-bottom:1px solid var(--line); gap:14px}
+.examples li:last-child {border-bottom:0}
+.examples code {font: .88rem/1.6 var(--mono); color:var(--green)}
+.examples .review {color:var(--rust)}
+#demo-note {margin:2px 0 12px; background:var(--warm); color:var(--rust); padding:8px 11px; border-radius:7px; font-size:.86rem}
+.notice {padding:16px; background:#f7f8f2; border:1px dashed #bdcbbe; font-size:.91rem; color:var(--muted); border-radius:10px}
+.resultFoot {margin-top:15px; flex-wrap:wrap}
+.primary {background:var(--green); color:white; border-color:var(--green)}
+.primary:hover {background:#0d4135}
+.total {font:600 .98rem/1.3 var(--mono); overflow-wrap:anywhere}
+#output {margin-top:12px}
+details {margin-top:18px; border-bottom:1px solid #cad4c9}
+summary {font-weight:620; padding:11px 0 16px; color:var(--green)}
+.rules {max-width:80ch; padding-bottom:8px}
+.rules p {font-size:.93rem; margin-bottom:12px; color:var(--muted)}
+footer {padding-top:16px; font-size:.8rem; flex-wrap:wrap; color:var(--muted)}
+footer a {color:var(--green); text-underline-offset:3px; font-weight:620}
+@media(max-width:840px) {
+  body {padding-inline:4%}
+  .grid {grid-template-columns:1fr}
+  #input {min-height:113px; height:150px}
+  .hero {padding:24px 0 20px}
+  .panel {padding:17px}
+  .checks {max-height:330px}
+}
+@media(max-width:455px) {
+  header {padding:13px 0}
+  .local {font-size:.735rem}
+  h1 {font-size:2.2rem}
+  .hero p {font-size:.99rem}
+  .panel {padding:14px}
+  th,td {padding:8px 6px}
+  th:first-child {width:18%} th:nth-child(2) {width:30%}
+  .checks {scrollbar-gutter:auto}
+  .jump {min-height:34px}
+  .tools {gap:6px}
+  .source h2 {font-size:1rem}
+  select {min-width:95px}
+  td:nth-child(2),td.money {font-size:.8rem}
+}
+@media print {
+  body {background:#fff}
+  header,footer,.tools,button,details,.source,.hero {display:none}
+  .grid {display:block}
+  .checks {max-height:none; overflow:visible}
+  .panel {border:none; padding:0}
+  tr {break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="byline">
+    <svg width="29" height="29" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#145746"/><path d="M21 9h-5a7 7 0 1 0 0 14h5" stroke="#e4f1d2" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="22" cy="16" r="2.3" fill="#ffbb72"/></svg>
+    Cenluma
+  </div>
+  <span class="local">Works offline</span>
+</header>
+<main>
+  <div class="hero">
+    <h1>Check a column of amounts</h1>
+    <p>Check decimal marks and credit signs before you import. Review the highlighted lines, then copy the full column in its original order.</p>
+  </div>
+  <div class="grid">
+    <section class="panel source" aria-labelledby="input-label">
+      <div class="row">
+        <h2><label for="input" id="input-label">Original amounts</label></h2>
+        <select id="currency" aria-label="Currency for the whole column">
+          <option value="USD">USD ($)</option>
+          <option value="EUR">EUR (€)</option>
+          <option value="GBP">GBP (£)</option>
+        </select>
+      </div>
+      <p class="hint" id="instructions">Paste one column, one amount per line. Leave out headings, names and IDs. A comma can mean a decimal here.</p>
+      <p id="demo-note" hidden>Example only. Choose Clear example before using your own amounts.</p>
+      <textarea id="input" aria-describedby="instructions limit demo-note" spellcheck="false" autocapitalize="none" autocomplete="off" autocorrect="off" wrap="off" placeholder="Paste amounts here…"></textarea>
+      <div class="row tools">
+        <small id="limit">Up to 2,000 lines</small>
+        <div class="actions">
+          <button id="sample" type="button" class="soft">Try example</button>
+          <button id="clear" type="button">Clear</button>
+        </div>
+      </div>
+    </section>
+    <section class="panel" aria-labelledby="check-title">
+      <div class="row resultHead">
+        <h2 id="check-title">Line check</h2><span id="tag" class="tag" data-kind="empty">Waiting</span>
+      </div>
+      <p class="status" role="status" id="message"></p>
+      <div class="notice" id="notice">JavaScript is needed to check the sample. Use a recent desktop browser.</div>
+      <ul class="examples" id="examples" aria-label="Three sample decisions" hidden>
+        <li><code>7,9</code><span><strong>7.90</strong><br>A decimal comma</span></li>
+        <li><code>(13.50)</code><span><strong>−13.50</strong><br>A credit in parentheses</span></li>
+        <li><code>1,234</code><span class="review"><strong>Needs review</strong><br>Thousands or decimals?</span></li>
+      </ul>
+      <div class="checks" id="checks" role="region" tabindex="0" aria-label="Line results" hidden>
+        <table>
+          <thead><tr><th scope="col">Line</th><th scope="col">Original</th><th scope="col" id="result-label">Output or reason</th></tr></thead>
+          <tbody id="results"></tbody>
+        </table>
+      </div>
+      <div class="row resultFoot" id="result-foot" hidden>
+        <span class="total" id="total"></span>
+        <button class="primary" id="select" type="button">Select clean column</button>
+        <button class="plain" id="filter" type="button">Show only flagged lines</button>
+      </div>
+      <div id="copy" hidden>
+        <p class="hint" id="copy-info">Press ⌘C on Mac or Ctrl+C on Windows. Paste into a field that expects a decimal point. Check the destination before you import.</p>
+        <textarea id="output" readonly aria-label="Clean column" aria-describedby="copy-info" spellcheck="false" autocomplete="off" rows="4" wrap="off"></textarea>
+      </div>
+    </section>
+  </div>
+  <details>
+    <summary>What gets through and what needs a second look</summary>
+    <div class="rules">
+      <p><strong>One currency per column.</strong> Choose USD, EUR or GBP. Plain numbers take the selected currency. The $ symbol means USD here. A different symbol stops the export. No exchange rates or conversions.</p>
+      <p><strong>Decimal marks.</strong> Write 7,9 or 7.90 for seven and ninety cents. Both 1,234.56 and 1.234,56 work. A value like 1,234 stays on hold because its scale is unclear. The tool never rounds a third decimal place.</p>
+      <p><strong>Credits and blanks.</strong> A leading minus or parentheses make an amount negative. Check trailing signs and CR or DR labels against the source. Blank lines stay in place, except for one final line break.</p>
+      <p><strong>Keep the shape.</strong> Copy a single column of amounts, without quotes. A line like 7,9 is read as one value. Whole CSV files or multiple columns can give a wrong result. Use at most 13 digits before the decimal, 80 characters per line, 100,000 characters in all.</p>
+      <p><strong>Check the result.</strong> Only you know what an amount should be. Compare the total with the original. The check can flag format problems, but it cannot spot every incorrect number. Nothing is written to your original file.</p>
+    </div>
+  </details>
+</main>
+<footer>
+  <span>Amount Column Check · 1.0.0 · No uploads or account</span>
+  <a href="https://cenluma.com/invoice-cleanup/" rel="noopener noreferrer" target="_blank">Help with a full invoice file ↗</a>
+</footer>
+<script id="amount-rules">
+"use strict";
+const AmountCheck = (() => {
+  const symbols = new Map([["USD", "$"], ["EUR", "€"], ["GBP", "£"]]);
+  const MAX_LINES = 2000;
+  const MAX_CHARS = 100000;
+  const hold = reason => ({value: null, reason});
+
+  function decimal(cents) {
+    const digits = (cents < 0n ? -cents : cents).toString().padStart(3, "0");
+    return (cents < 0n ? "-" : "") + digits.slice(0, -2) + "." + digits.slice(-2);
+  }
+
+  function parse(raw, currency) {
+    if (!symbols.has(currency)) return hold("Choose USD, EUR or GBP.");
+    if (typeof raw !== "string" || raw.length > 80) return hold("Use one amount, up to 80 characters.");
+    if (raw.includes("\t")) return hold("More than one column? Check for tabs.");
+    if (/[^ -~£€]/.test(raw)) return hold("Check for hidden characters or nonstandard spaces.");
+    let token = raw.trim();
+    if (!token) return hold("This line is blank. Check the source.");
+    if (/(?:DR|CR)/i.test(token)) return hold("Check the debit or credit sign with the source.");
+    if (token.endsWith("-")) return hold("Check whether the trailing minus means a credit.");
+    if (/^[=+@]/.test(token)) return hold("Use the amount itself, without a formula or plus sign.");
+    const negative = token.startsWith("-") || (token.startsWith("(") && token.endsWith(")"));
+    if (token.startsWith("-")) token = token.slice(1);
+    else if (negative) token = token.slice(1, -1);
+    if (/^[$€£]/.test(token)) {
+      if (token[0] !== symbols.get(currency)) return hold("The symbol and chosen currency disagree.");
+      token = token.slice(1).replace(/^ /, "");
+    }
+    if (/^[0-9]{1,3}(?:,[0-9]{3})+\.[0-9]{1,2}$/.test(token)) {
+      token = token.replaceAll(",", "");
+    } else if (/^[0-9]{1,3}(?:\.[0-9]{3})+,[0-9]{1,2}$/.test(token)) {
+      token = token.replaceAll(".", "").replace(",", ".");
+    } else if (/^[0-9]+(?:[,.][0-9]{1,2})?$/.test(token)) {
+      token = token.replace(",", ".");
+    } else if (/^[0-9]+[,.][0-9]{3}$/.test(token)) {
+      return hold("Three digits after the separator. Check the scale.");
+    } else {
+      return hold("Check the sign, spacing and separators.");
+    }
+    const [whole, fraction = ""] = token.split(".");
+    if (whole.length > 13) return hold("Over 13 digits before the decimal.");
+    const cents = BigInt(whole + fraction.padEnd(2, "0")) * (negative ? -1n : 1n);
+    return {value: decimal(cents), cents};
+  }
+
+  function inspect(input, currency) {
+    if (input.length > MAX_CHARS) return {error:"Too much text. Try a smaller section of the column."};
+    let text = input.replace(/\r\n?/g, "\n");
+    if (!text) return {rows:[], held:0, sum:null, column:""};
+    // Ignore one final row terminator from a spreadsheet. Keep interior blanks.
+    const lines = text.replace(/\n$/, "").split("\n");
+    if (lines.length > MAX_LINES) return {error:"Over 2,000 lines. Check fewer rows at a time."};
+    let offset = 0;
+    let cents = 0n;
+    let held = 0;
+    const rows = lines.map((raw, i) => {
+      const result = parse(raw, currency);
+      if (result.value === null) held += 1;
+      else cents += result.cents;
+      const row = {line:i + 1, offset, raw, ...result};
+      offset += raw.length + 1;
+      return row;
+    });
+    // Never provide partial output. Rows keep their original order.
+    const column = held ? "" : rows.map(r => r.value).join("\n");
+    return {rows, held, sum:held ? null : decimal(cents), column};
+  }
+  return Object.freeze({inspect, parse});
+})();
+</script>
+<script id="amount-interface">
+"use strict";
+(() => {
+  const id = name => document.getElementById(name);
+  const input = id("input");
+  const currency = id("currency");
+  const body = id("results");
+  const notice = id("notice");
+  const tag = id("tag");
+  const message = id("message");
+  const output = id("output");
+  const clean = id("select");
+  const filter = id("filter");
+  const sample = id("sample");
+  const example = "$5\n7,9\n1,024.75\n(13.50)\n1,234\n5.00 DR\n230";
+  let data;
+  let onlyHeld = false;
+  let isSample = false;
+  let timer = null;
+
+  function status(kind, badge, text) {
+    tag.dataset.kind = message.dataset.kind = kind;
+    tag.textContent = badge;
+    message.textContent = text;
+  }
+
+  function reset() {
+    data = null;
+    output.value = "";
+    id("copy").hidden = true;
+    id("result-foot").hidden = true;
+    id("checks").hidden = true;
+    id("total").textContent = "";
+    body.replaceChildren();
+    filter.hidden = true;
+    clean.hidden = true;
+    notice.hidden = true;
+    id("examples").hidden = true;
+    id("demo-note").hidden = !isSample;
+    id("clear").textContent = isSample ? "Clear example" : "Clear";
+    sample.hidden = input.value !== "" || isSample;
+    id("clear").hidden = !sample.hidden;
+  }
+
+  function showRows() {
+    const nodes = document.createDocumentFragment();
+    const rows = onlyHeld ? data.rows.filter(row => row.reason) : data.rows;
+    for (const row of rows) {
+      const tr = document.createElement("tr");
+      const first = tr.insertCell();
+      if (row.reason) {
+        tr.className = "hold";
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "jump";
+        button.textContent = row.line;
+        button.setAttribute("aria-label", "Edit line " + row.line);
+        button.addEventListener("click", () => {
+          input.focus();
+          input.setSelectionRange(row.offset, row.offset + row.raw.length);
+          const lineHeight = parseFloat(getComputedStyle(input).lineHeight);
+          input.scrollTop = Math.max(0, (row.line - 2) * lineHeight);
+        });
+        first.append(button);
+      } else {
+        first.textContent = row.line;
+      }
+      const original = tr.insertCell();
+      // Display plain text only, even when the input resembles markup.
+      original.textContent = row.raw.length > 80 ? "Over 80 characters" :
+        row.raw.trim() ? row.raw.replace(/[^ -~£€]/g, "�") : "(blank)";
+      const last = tr.insertCell();
+      if (!row.reason) last.className = "money";
+      last.textContent = row.reason || row.value;
+      nodes.append(tr);
+    }
+    body.replaceChildren(nodes);
+    id("checks").scrollTop = 0;
+    filter.textContent = onlyHeld ? "Show all lines" : "Show only flagged lines";
+    filter.setAttribute("aria-pressed", String(onlyHeld));
+  }
+
+  function check() {
+    timer = null;
+    reset();
+    onlyHeld = false;
+    data = AmountCheck.inspect(input.value, currency.value);
+    if (data.error || !data.rows.length) {
+      const problem = Boolean(data.error);
+      status(problem ? "warn" : "empty", problem ? "Too large" : "Waiting",
+        problem ? "No output. Reduce the input first." : "Examples of how the check works");
+      notice.textContent = data.error || "Try the example to see how $5 and 7,9 are read, and why 1,234 needs a second look.";
+      notice.hidden = !problem;
+      id("examples").hidden = problem;
+      return;
+    }
+    const label = currency.value;
+    const count = data.rows.length;
+    const lead = isSample ? "Example · " : "";
+    id("checks").hidden = false;
+    id("result-foot").hidden = false;
+    id("result-label").textContent = label + (data.held ? " or reason" : " output");
+    if (data.held) {
+      status("warn", data.held + " to review",
+        lead + (count - data.held) + " of " + count + " ready. Choose a highlighted line number to edit it.");
+      filter.hidden = false;
+      id("total").textContent = "Output on hold";
+    } else {
+      status("ok", count + (count === 1 ? " line ready" : " lines ready"),
+        lead + "Compare the total with your source before copying.");
+      id("total").textContent = (isSample ? "Example total " : "Total ") + label + " " + data.sum;
+      clean.hidden = false;
+      clean.textContent = isSample ? "Select example column" : "Select clean column";
+      output.value = data.column;
+    }
+    showRows();
+  }
+
+  function refresh() {
+    if (timer !== null) clearTimeout(timer);
+    timer = null;
+    // Discard old output immediately, including for large paste events.
+    if (input.value.length > 4000) {
+      reset();
+      status("empty", "Checking", "Reading the column…");
+      timer = setTimeout(check, 120);
+    } else check();
+  }
+  input.addEventListener("input", refresh);
+  currency.addEventListener("change", refresh);
+  filter.addEventListener("click", () => {
+    if (!data || !data.held) return;
+    onlyHeld = !onlyHeld;
+    showRows();
+  });
+  clean.addEventListener("click", () => {
+    if (!data || !data.column) return;
+    id("copy").hidden = false;
+    output.focus();
+    output.select();
+  });
+  id("clear").addEventListener("click", () => {
+    input.value = "";
+    isSample = false;
+    refresh();
+    input.focus();
+  });
+  function fillExample() {
+    if (input.value) return;
+    currency.value = "USD";
+    input.value = example;
+    isSample = true;
+    check();
+  }
+  sample.addEventListener("click", fillExample);
+  window.addEventListener("pageshow", e => { if (e.persisted) refresh(); });
+  refresh();
+})();
+</script>
+</body>
+</html>
