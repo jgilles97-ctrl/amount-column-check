@@ -4,6 +4,8 @@ Copy one column from a spreadsheet. Check the decimal marks, credit signs and to
 
 **[Download the free ZIP](https://github.com/jgilles97-ctrl/amount-column-check/releases/download/v1.0.0/amount-column-check-1.0.0.zip)** · [Release notes](https://github.com/jgilles97-ctrl/amount-column-check/releases/tag/v1.0.0)
 
+If the checker saved you time, you can [leave a tip on itch.io](https://cenluma.itch.io/amount-column-check). The same ZIP is free either way.
+
 Unzip it and open `amount-column-check.html` in a recent desktop browser with JavaScript enabled. The check runs in that one file. It needs no account, upload, add-on or internet connection.
 
 | Original value | With USD selected |
