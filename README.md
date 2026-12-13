@@ -2,11 +2,11 @@
 
 Copy one column from a spreadsheet. Check the decimal marks, credit signs and total before moving the amounts into another app.
 
-**[Download the free ZIP](https://github.com/jgilles97-ctrl/amount-column-check/releases/download/v1.0.0/amount-column-check-1.0.0.zip)** · [Release notes](https://github.com/jgilles97-ctrl/amount-column-check/releases/tag/v1.0.0)
+**[Try it in your browser](https://cenluma.itch.io/amount-column-check)** · **[Download the free ZIP](https://github.com/jgilles97-ctrl/amount-column-check/releases/download/v1.0.0/amount-column-check-1.0.0.zip)** · [Release notes](https://github.com/jgilles97-ctrl/amount-column-check/releases/tag/v1.0.0)
 
-If the checker saved you time, you can [leave a tip on itch.io](https://cenluma.itch.io/amount-column-check). The same ZIP is free either way.
+Choose **Run tool**, then **Try example**. You can check a column without an account or payment. If it saves you time, you can [leave an optional tip](https://cenluma.itch.io/amount-column-check) when you download.
 
-Unzip it and open `amount-column-check.html` in a recent desktop browser with JavaScript enabled. The check runs in that one file. It needs no account, upload, add-on or internet connection.
+**For private records**, download the ZIP, unzip it and open `amount-column-check.html` in a recent desktop browser with JavaScript enabled. The check runs in that one file. It needs no account, upload, add-on or internet connection.
 
 | Original value | With USD selected |
 |---|---|
@@ -21,10 +21,12 @@ Unzip it and open `amount-column-check.html` in a recent desktop browser with Ja
 
 1. Choose **Try example**. Select a highlighted line number to jump to it. The example stays labeled as you edit. Choose **Clear example** before using your own figures.
 2. Choose USD, EUR or GBP. Paste just the amount cells, one value per line. Leave out names, headings, invoice numbers and IDs.
-3. Resolve flagged lines against the source. A single unresolved line keeps the **whole** column on hold, so copying the result cannot move later amounts up a row.
-4. Compare the total with your original. Choose **Select clean column** and copy the selection. The result uses a decimal point and two places. Check the destination's decimal settings before importing.
+3. Resolve flagged lines against the source. One flagged line holds the **whole** output until you’ve checked it.
+4. Check the row count and total. Compare a few rows against the IDs you kept in your spreadsheet. Choose **Select clean column** and copy the selection. The result uses a decimal point and two places. Check the destination's decimal settings before importing.
 
 The first three rows in the table above should add up to **USD 9.81**. Repeated amounts stay in their original positions. The checker does not change your spreadsheet.
+
+**Can a total match even when the refund is on the wrong row?** Yes. A missing zero can shift the column without changing the sum. [Try the four-order example](https://cenluma.itch.io/amount-column-check/devlog/1856364/how-a-981-total-can-hide-a-refund-on-the-wrong-row).
 
 ## What it can read
 
@@ -36,7 +38,7 @@ The first three rows in the table above should add up to **USD 9.81**. Repeated 
 
 ## Privacy and testing
 
-The page contains its own code and styles. It does not send, log or save amounts. Clear the input after use. Your browser, extensions and clipboard may keep their own history. The optional help link opens a website without including your input.
+The offline HTML contains its own code and styles. It does not send, log or save amounts. The web version loads from itch.io. Use made-up numbers there when testing. Clear the input after use. Your browser, extensions and clipboard may keep their own history. The optional help link opens a website without including your input.
 
 The HTML checks a single column. For a file with duplicate invoices, conflicting dates or mixed currencies, [see a fictional cleanup and ask Cenluma for a quote](https://cenluma.com/invoice-cleanup/). Describe the layout only. Keep private records and attachments out of your first message.
 
